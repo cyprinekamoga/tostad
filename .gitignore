@@ -10,3 +10,4 @@ dist/
 # Offerter och fakturor till kunder (PDF) hör inte hemma i koden.
 offerter/
 fakturor/
+sociala-medier/
