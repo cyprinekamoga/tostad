@@ -5,7 +5,7 @@ import { today } from '../../lib/planner.js';
 import { ErrorMsg, copyText } from '../ui.jsx';
 import { SERVICE_LABELS, jobLabel } from './jobs.js';
 import { ABSENCE_KIND } from '../staff/api.js';
-import { totals, formatMoney, formatKrWhole } from '../../lib/money.js';
+import { totals, formatMoney, formatKrWhole, incVat, exVat } from '../../lib/money.js';
 import { KIND_LABEL, readText, openDrafts, loadDraft, closeDraft, referenceData, jobsFor, invoiceData, lastPrice, toCard, applyCard, conversations, readConversation, whatsappSetup } from './assistant.js';
 
 const REPEAT = [['0', 'Once'], ['1', 'Every week'], ['2', 'Every other week'], ['3', 'Every third week'], ['4', 'Every fourth week']];
@@ -454,7 +454,7 @@ const toNum = (v) => {
   return Number.isFinite(n) ? n : 0;
 };
 
-/** Fakturautkastet: rader med priser exklusive moms, RUT och summor. Sparas som utkast. */
+/** Fakturautkastet: rader, RUT och summor. Priserna skrivs och visas inklusive moms men sparas exklusive moms. */
 function InvoiceFields({ e, job, products, company, onChange }) {
   const inv = e.invoice;
   const setInv = (patch) => onChange({ invoice: { ...inv, ...patch } });
@@ -463,13 +463,15 @@ function InvoiceFields({ e, job, products, company, onChange }) {
     const p = products.find((x) => x.id === id);
     if (p) setInv({ lines: [...inv.lines, { text: p.name, qty: '1', unit: p.unit, price: String(p.price), vat: Number(p.vat), rut: p.rut && !company }] });
   };
+  // Visningen inklusive moms för en rad som bara har ett pris exklusive moms (från produkt, timpris eller jobb).
+  const incShow = (l) => (l.price === '' ? '' : String(incVat(toNum(l.price), l.vat ?? 25)).replace('.', ','));
   const rutPersons = company ? 0 : Number(inv.rut_persons) || 0;
   const t = totals(inv.lines.map((l) => ({ qty: toNum(l.qty), price: toNum(l.price), vat: Number(l.vat ?? 25), rut: !company && l.rut })), rutPersons);
   const period = inv.period;
   // Nytt timpris: alla rader som räknas per timme får produktens pris.
   const setRate = (id) => {
     const p = products.find((x) => x.id === id);
-    if (p) setInv({ rate_id: id, lines: inv.lines.map((l) => (l.hourly ? { ...l, price: String(Number(p.price)), vat: Number(p.vat), rut: p.rut && !company } : l)) });
+    if (p) setInv({ rate_id: id, lines: inv.lines.map((l) => (l.hourly ? { ...l, inc: undefined, price: String(Number(p.price)), vat: Number(p.vat), rut: p.rut && !company } : l)) });
   };
   const fmtDay = (d) => (d ? new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '');
   return (
@@ -487,7 +489,7 @@ function InvoiceFields({ e, job, products, company, onChange }) {
           <div class="field">
             <label>Price per hour</label>
             <select value={inv.rate_id} onChange={(ev) => setRate(ev.currentTarget.value)}>
-              {products.filter((p) => p.unit === 'tim').map((p) => <option value={p.id}>{p.name} · {formatMoney(Number(p.price))} excl. VAT</option>)}
+              {products.filter((p) => p.unit === 'tim').map((p) => <option value={p.id}>{p.name} · {formatMoney(incVat(Number(p.price), Number(p.vat)))} incl. VAT</option>)}
             </select>
           </div>
         </div>
@@ -513,7 +515,7 @@ function InvoiceFields({ e, job, products, company, onChange }) {
         )}
       </div>
       <fieldset class="cp-fieldset">
-        <legend>Lines (prices excl. VAT)</legend>
+        <legend>Lines (prices incl. VAT)</legend>
         {inv.lines.map((l, i) => (
           <div class="as-inv-line">
             <input type="text" aria-label="Description" value={l.text} onInput={(ev) => setLine(i, { text: ev.currentTarget.value })} />
@@ -521,13 +523,13 @@ function InvoiceFields({ e, job, products, company, onChange }) {
             <select aria-label="Unit" value={l.unit} onChange={(ev) => setLine(i, { unit: ev.currentTarget.value })}>
               {['st', 'tim', 'kvm', 'km'].map((u) => <option>{u}</option>)}
             </select>
-            <input type="text" inputMode="decimal" aria-label="Unit price excl. VAT" value={l.price} onInput={(ev) => setLine(i, { price: ev.currentTarget.value })} />
+            <input type="text" inputMode="decimal" aria-label="Unit price incl. VAT" value={l.inc ?? incShow(l)} onInput={(ev) => setLine(i, { inc: ev.currentTarget.value, price: String(exVat(toNum(ev.currentTarget.value), l.vat ?? 25)) })} />
             {!company && (
               <label class="cp-check">
                 <input type="checkbox" checked={!!l.rut} onChange={(ev) => setLine(i, { rut: ev.currentTarget.checked })} /> RUT
               </label>
             )}
-            <span class="as-inv-sum">{l.estimated && <small class="badge badge--ny">planned</small>} {formatMoney(t.rows[i]?.net)}</span>
+            <span class="as-inv-sum">{l.estimated && <small class="badge badge--ny">planned</small>} {formatMoney(t.rows[i]?.gross)}</span>
             <button class="st-link" type="button" aria-label="Remove the line" onClick={() => setInv({ lines: inv.lines.filter((_, j) => j !== i) })}>Remove</button>
           </div>
         ))}
