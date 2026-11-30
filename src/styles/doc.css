@@ -109,6 +109,11 @@
   width: 100%;
   border-collapse: collapse;
 }
+.doc-vat-note {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
 .doc-lines th {
   text-align: left;
   font-size: 0.78rem;

@@ -79,9 +79,9 @@ export default function DocView({ type, company, doc, logo }) {
           <tr>
             <th>Beskrivning</th>
             <th class="num">Antal</th>
-            <th class="num">À-pris</th>
+            <th class="num">À-pris {company_ ? 'exkl.' : 'inkl.'} moms</th>
             <th class="num">Moms</th>
-            <th class="num">Belopp</th>
+            <th class="num">Belopp {company_ ? 'exkl.' : 'inkl.'} moms</th>
           </tr>
         </thead>
         <tbody>
@@ -99,6 +99,8 @@ export default function DocView({ type, company, doc, logo }) {
           ))}
         </tbody>
       </table>
+
+      {company_ && <p class="doc-vat-note">Alla priser på raderna är exklusive moms. Moms tillkommer enligt summeringen nedan.</p>}
 
       <section class="doc-sum">
         <dl>
