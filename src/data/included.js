@@ -44,7 +44,7 @@ export const included = {
   flyttstadning: {
     groups: moveOutCleaning,
     notIncluded: [
-      'Fönsterputs ingår inte i kvadratmeterpriset. Den kostar 64 kr per tvåsidigt och 99 kr per fyrsidigt fönster efter RUT.',
+      'Fönsterputs ingår inte i kvadratmeterpriset. Den kostar 64 kr per tvåsidigt och 99 kr per fyrsidigt fönster efter RUT, exkl. moms.',
       'Förråd, balkong och uteplats städas efter överenskommelse. Ange det i bokningen.',
       'Saker som lämnats kvar i bostaden. Vi kan köra dem till återvinning som tillval.',
       'Fläckar, brännmärken och slitage som inte går bort med normal rengöring.',

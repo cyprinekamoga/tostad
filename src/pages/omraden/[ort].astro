@@ -20,11 +20,11 @@ const others = areas.filter((x) => x.county === a.county && x.slug !== a.slug);
 const faq = [
   {
     q: `Vad kostar flytthjälp i ${a.name}?`,
-    a: `2 flyttare och lastbil kostar 595 kr i timmen på vardagar efter rutavdrag. Det fasta priset för din flytt i ${a.name} beror på bostadens storlek, våning och avstånd. Räkna ut det i kalkylatorn ovan.`,
+    a: `2 flyttare och lastbil kostar 595 kr i timmen på vardagar efter rutavdrag, exklusive moms. Det fasta priset för din flytt i ${a.name} beror på bostadens storlek, våning och avstånd. Räkna ut det i kalkylatorn ovan.`,
   },
   {
     q: `Vad kostar flyttstädning i ${a.name}?`,
-    a: `45 kr per kvadratmeter efter rutavdrag, med fotorapport och ${site.promises.inspectionGuaranteeDays} dagars besiktningsgaranti. Fönsterputs kan läggas till.`,
+    a: `45 kr per kvadratmeter efter rutavdrag, exklusive moms, med fotorapport och ${site.promises.inspectionGuaranteeDays} dagars besiktningsgaranti. Fönsterputs kan läggas till.`,
   },
   {
     q: `Kör ni till alla delar av ${a.name}?`,
@@ -63,7 +63,7 @@ const ld = [
       { name: a.name, href: `/omraden/${a.slug}` },
     ]}
     price="595 kr/h"
-    priceNote="2 flyttare + lastbil, efter RUT"
+    priceNote="2 flyttare + lastbil, efter RUT, exkl. moms"
     primary={{ href: '#pris', label: `Fast pris för ${a.name}` }}
     points={['Fast pris innan vi börjar', 'Fotorapport och besiktningsgaranti', 'Betala efter jobbet']}
   />

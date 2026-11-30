@@ -16,7 +16,7 @@ test('paket visar bara det som gäller flytt och flyttstädning', () => {
   assert.equal(rows['Long carry (over 25 m)'], 'Yes');
   assert.equal(rows['Packing help'], 'No');
   assert.equal(rows['Window cleaning'], '2 two-sided');
-  assert.match(rows['Price'], /^4\s953 kr after RUT$/);
+  assert.match(rows['Price'], /^4\s953 kr after RUT, excl\. VAT$/);
   assert.equal(rows['Time'], undefined);
   assert.equal(rows['Visits per month'], undefined);
 });
@@ -26,7 +26,7 @@ test('hemstädning och fönsterputs', () => {
     ['Service', 'Home cleaning'],
     ['Time', '3.5 hours'],
     ['Regular cleaning', 'Yes, 10% discount'],
-    ['Price', '438 kr after RUT'],
+    ['Price', '438 kr after RUT, excl. VAT'],
   ]);
   assert.equal(Object.fromEntries(describeCalc('tjanst=fonsterputs, fp2=1, fp4=3'))['Windows'], '1 two-sided and 3 four-sided');
   assert.equal(Object.fromEntries(describeCalc('tjanst=flytt, vaningFran=0'))['Moving from'], 'Ground floor');

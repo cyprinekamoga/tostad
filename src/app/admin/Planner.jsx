@@ -178,7 +178,8 @@ export default function Planner() {
         street: d.adress ?? '',
         postal_code: zip.length === 5 ? `${zip.slice(0, 3)} ${zip.slice(3)}` : d.postnummer ?? '',
         to_street: d.nyAdress ?? '',
-        price: /^\d+$/.test(d.pris ?? '') ? d.pris : '',
+        // Priset från kalkylatorn är exklusive moms. Jobbets pris är det kunden betalar, inklusive moms.
+        price: /^\d+$/.test(d.pris ?? '') ? String(Math.round(Number(d.pris) * 1.25)) : '',
         staff_note: [d.vaningOchHiss && `Floor and lift: ${d.vaningOchHiss}`, d.ovrigt].filter(Boolean).join('\n'),
         internal_note: `From booking ${formatDateTime(item.created_at)}${d.flexibel ? ', the customer is flexible ± 2 days' : ''}`,
       },

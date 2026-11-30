@@ -208,7 +208,7 @@ export function quoteFromSubmission(s) {
     postal_code: zip.length === 5 ? `${zip.slice(0, 3)} ${zip.slice(3)}` : '',
     wanted_date: /^\d{4}-\d{2}-\d{2}$/.test(d.datum ?? '') ? d.datum : null,
     rut_persons: RUT_SERVICES.includes(service) ? 1 : 0,
-    lines: /^\d+$/.test(d.pris ?? '') ? [lineFromCustomerPrice(SERVICE_LABELS[service], d.pris, service)] : [{ text: SERVICE_LABELS[service], qty: 1, unit: 'st', price: 0, vat: 25, rut: RUT_SERVICES.includes(service) }],
+    lines: /^\d+$/.test(d.pris ?? '') ? [lineFromCustomerPrice(SERVICE_LABELS[service], Math.round(Number(d.pris) * 1.25), service)] : [{ text: SERVICE_LABELS[service], qty: 1, unit: 'st', price: 0, vat: 25, rut: RUT_SERVICES.includes(service) }],
   };
 }
 

@@ -86,6 +86,6 @@ export function describeCalc(text) {
     if (c.kontorTimmar) rows.push(['Time per visit', plural(num(c.kontorTimmar), 'hour', 'hours')]);
     if (c.besok) rows.push(['Visits per month', String(num(c.besok))]);
   }
-  if (c.pris && num(c.pris)) rows.push([s === 'kontor' && c.kontorKvm ? 'Estimated price per month' : 'Price', `${new Intl.NumberFormat('sv-SE').format(num(c.pris))} kr${s === 'kontor' || c.foretag === 'ja' ? ' excl. VAT' : ' after RUT'}`]);
+  if (c.pris && num(c.pris)) rows.push([s === 'kontor' && c.kontorKvm ? 'Estimated price per month' : 'Price', `${new Intl.NumberFormat('sv-SE').format(num(c.pris))} kr${s === 'kontor' || c.foretag === 'ja' ? ' excl. VAT' : ' after RUT, excl. VAT'}`]);
   return rows;
 }

@@ -10,11 +10,11 @@ import { img } from '../../lib/images.js';
 const p = site.promises;
 const twoRoom = movePrice({ size: '2', distanceKm: 10 });
 const services = [
-  { icon: 'truck', title: 'Moving help', text: `From ${PRICES.flytt.crews['2-1'].weekday} SEK/hour for 2 movers and a truck after the RUT deduction.`, href: '/flyttfirma' },
-  { icon: 'sparkle', title: 'Move out cleaning', text: `${PRICES.flyttstadning.perSqm} SEK per m² after RUT, with a photo report and an inspection guarantee for ${p.inspectionGuaranteeDays} days.`, href: '/flyttstadning' },
+  { icon: 'truck', title: 'Moving help', text: `From ${PRICES.flytt.crews['2-1'].weekday} SEK/hour for 2 movers and a truck after the RUT deduction, excl. VAT.`, href: '/flyttfirma' },
+  { icon: 'sparkle', title: 'Move out cleaning', text: `${PRICES.flyttstadning.perSqm} SEK per m² after RUT, excl. VAT, with a photo report and an inspection guarantee for ${p.inspectionGuaranteeDays} days.`, href: '/flyttstadning' },
   { icon: 'box', title: 'Moving + cleaning package', text: `One team, one invoice and ${Math.round(p.packageDiscount * 100)} % off the cleaning.`, href: '/flytt-och-flyttstadning' },
-  { icon: 'home', title: 'Home cleaning', text: `${PRICES.hemstadning.perHour} SEK/hour after RUT. No binding contract, and the same cleaner whenever possible.`, href: '/hemstadning' },
-  { icon: 'window', title: 'Window cleaning', text: `${PRICES.fonsterputs.window2} SEK per window after RUT.`, href: '/fonsterputs' },
+  { icon: 'home', title: 'Home cleaning', text: `${PRICES.hemstadning.perHour} SEK/hour after RUT, excl. VAT. No binding contract, and the same cleaner whenever possible.`, href: '/hemstadning' },
+  { icon: 'window', title: 'Window cleaning', text: `${PRICES.fonsterputs.window2} SEK per window after RUT, excl. VAT.`, href: '/fonsterputs' },
   { icon: 'building', title: 'Office cleaning & office moves', text: `${PRICES.kontorsstadning.perHourExVat} SEK/hour excl. VAT for cleaning.`, href: '/kontorsstadning' },
 ];
 const guarantees = [
@@ -86,7 +86,7 @@ const guarantees = [
       <div>
         <p class="eyebrow">Prices</p>
         <h2>What does it cost?</h2>
-        <p class="lead">All prices for private customers are what you pay after the RUT deduction, including VAT.</p>
+        <p class="lead">All prices for private customers are after the RUT deduction and exclude VAT. 25% VAT is added.</p>
         <ul class="check-list">
           <li>2 movers + truck: {PRICES.flytt.crews['2-1'].weekday} SEK/h weekdays, {PRICES.flytt.crews['2-1'].weekend} SEK/h weekends</li>
           <li>Typical two room apartment move: about {formatKr(twoRoom.price).replace('kr', 'SEK')}</li>

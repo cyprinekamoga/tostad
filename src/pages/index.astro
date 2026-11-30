@@ -30,10 +30,10 @@ const chapters = [
   {
     time: 'Två veckor kvar',
     title: 'Sara vet vad flytten kostar på en minut',
-    text: `Sara ska flytta från en tvåa på tredje våningen utan hiss i Upplands Väsby till Solna. Hon fyller i kalkylatorn och ser direkt: flytt ${formatKr(exMove.price)} och flyttstädning ${formatKr(exClean.pay)} med paketrabatt. Inga frånpriser och inga överraskningar.`,
+    text: `Sara ska flytta från en tvåa på tredje våningen utan hiss i Upplands Väsby till Solna. Hon fyller i kalkylatorn och ser direkt: flytt ${formatKr(exMove.price)} och flyttstädning ${formatKr(exClean.pay)} med paketrabatt, exklusive moms. Inga frånpriser och inga överraskningar.`,
     image: 'packing-box',
     alt: 'Flyttkartong som tejpas igen två veckor före flytten',
-    chip: `Fast pris: ${formatKr(exTotal)} efter RUT`,
+    chip: `Fast pris: ${formatKr(exTotal)} efter RUT, exkl. moms`,
     icon: 'tag',
   },
   {
@@ -123,7 +123,7 @@ const ld = [faqJsonLd(homeFaq)].filter(Boolean);
         </div>
         <div class="float f1">
           <span class="f-icon"><Icon name="tag" /></span>
-          <div><strong>{formatKr(exMove.price)}</strong><span>Fast pris, 2 rok · efter RUT</span></div>
+          <div><strong>{formatKr(exMove.price)}</strong><span>Fast pris, 2 rok · efter RUT, exkl. moms</span></div>
         </div>
         <div class="float f2">
           <span class="f-icon"><Icon name="phone" /></span>

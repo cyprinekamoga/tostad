@@ -14,12 +14,12 @@ interface Props {
 const { initial = 'flyttstadning', only, preset = {}, id = 'kalkylator' } = Astro.props;
 
 const allServices = [
-  { key: 'flytt', label: 'Flytt', sub: 'från 595 kr/h' },
-  { key: 'flyttstadning', label: 'Flyttstädning', sub: '45 kr/kvm' },
+  { key: 'flytt', label: 'Flytt', sub: 'från 595 kr/h exkl. moms' },
+  { key: 'flyttstadning', label: 'Flyttstädning', sub: '45 kr/kvm exkl. moms' },
   { key: 'paket', label: 'Flytt + städ', sub: '10 % rabatt' },
-  { key: 'hemstadning', label: 'Hemstädning', sub: '125 kr/h' },
-  { key: 'storstadning', label: 'Storstädning', sub: '160 kr/h' },
-  { key: 'fonsterputs', label: 'Fönsterputs', sub: '64 kr/fönster' },
+  { key: 'hemstadning', label: 'Hemstädning', sub: '125 kr/h exkl. moms' },
+  { key: 'storstadning', label: 'Storstädning', sub: '160 kr/h exkl. moms' },
+  { key: 'fonsterputs', label: 'Fönsterputs', sub: '64 kr/fönster exkl. moms' },
   { key: 'kontor', label: 'Kontor', sub: 'efter kvm, ex. moms' },
 ];
 const list = only ? allServices.filter((s) => only.includes(s.key)) : allServices;
@@ -219,7 +219,7 @@ const crews = Object.entries(PRICES.flytt.crews);
   <aside class="result" aria-live="polite">
     <p class="r-label" data-out="label">Ditt fasta pris</p>
     <p class="r-total"><span data-out="total">{formatKr(pre)}</span></p>
-    <p class="r-sub" data-out="sub">efter rutavdrag, inkl. moms</p>
+    <p class="r-sub" data-out="sub">efter rutavdrag, exkl. moms</p>
     <dl class="r-rows" data-out="rows"></dl>
     <ul class="r-promise">
       <li data-fixed><Icon name="check" /> Priset gäller om uppgifterna stämmer</li>
@@ -608,7 +608,7 @@ const crews = Object.entries(PRICES.flytt.crews);
 
       let total = 0;
       let label = 'Ditt fasta pris';
-      let sub = 'efter rutavdrag, inkl. moms';
+      let sub = 'efter rutavdrag, exkl. moms';
       const rows: Row[] = [];
       const moveInput = () => ({
         size: val('storlek') || '2',
@@ -648,7 +648,7 @@ const crews = Object.entries(PRICES.flytt.crews);
         const r = hourlyCleaningPrice({ service: svc, hours: num('timmar'), recurring: val('regelbunden') === 'ja', recurringDiscount: recDiscount });
         total = r.pay;
         label = r.discount ? 'Pris per tillfälle' : 'Ditt fasta pris';
-        rows.push(['Pris före RUT', formatKr(r.full)], ['Rutavdrag 50 %', formatKr(r.rut)], ['Timpris efter RUT', `${formatKr(r.rate * (1 - r.discount))}/h`]);
+        rows.push(['Pris före RUT', formatKr(r.full)], ['Rutavdrag 50 %', formatKr(r.rut)], ['Timpris efter RUT, exkl. moms', `${formatKr(r.rate * (1 - r.discount))}/h`]);
         if (r.discount) rows.push(['Regelbunden rabatt 10 % ingår', '', 'note']);
       } else if (svc === 'fonsterputs') {
         const r = fonsterputsPrice({ windows2: num('fp2'), windows4: num('fp4') });

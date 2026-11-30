@@ -3,11 +3,11 @@ import { site } from '../config/site.js';
 export const homeFaq = [
   {
     q: 'Vad kostar flytthjälp i Stockholm?',
-    a: '2 flyttare och lastbil kostar 595 kr i timmen på vardagar och 795 kr på helger, efter rutavdrag. En normal tvåa tar runt 4 timmar. Använd priskalkylatorn så får du ett fast pris för just din flytt.',
+    a: '2 flyttare och lastbil kostar 595 kr i timmen på vardagar och 795 kr på helger, efter rutavdrag och exklusive moms. En normal tvåa tar runt 4 timmar. Använd priskalkylatorn så får du ett fast pris för just din flytt.',
   },
   {
     q: 'Vad kostar flyttstädning?',
-    a: 'Flyttstädning kostar 45 kr per kvadratmeter efter rutavdrag, alltså 2 700 kr för 60 kvm. Fönsterputs kan läggas till för 64 kr per tvåsidigt fönster.',
+    a: 'Flyttstädning kostar 45 kr per kvadratmeter efter rutavdrag, exklusive moms, alltså 2 700 kr exklusive moms för 60 kvm. Fönsterputs kan läggas till för 64 kr per tvåsidigt fönster.',
   },
   {
     q: 'Är priset verkligen fast?',
