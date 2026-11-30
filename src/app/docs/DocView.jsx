@@ -20,10 +20,11 @@ const qtyFmt = new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 2 });
 
 export default function DocView({ type, company, doc, logo }) {
   const t = totals(doc.lines, doc.rut_persons);
+  const company_ = doc.buyer?.company;
   const isQuote = type === 'offert';
   const buyer = doc.buyer ?? {};
-  // Raderna visas inklusive moms för alla kunder. Summan exklusive moms och momsen står under raderna.
-  const shown = (l) => l.gross;
+  // Privatpersoner ser priser inklusive moms, företag exklusive.
+  const shown = (l) => (company_ ? l.net : l.gross);
 
   return (
     <article class="doc-sheet">
@@ -78,9 +79,9 @@ export default function DocView({ type, company, doc, logo }) {
           <tr>
             <th>Beskrivning</th>
             <th class="num">Antal</th>
-            <th class="num">À-pris inkl. moms</th>
+            <th class="num">À-pris</th>
             <th class="num">Moms</th>
-            <th class="num">Belopp inkl. moms</th>
+            <th class="num">Belopp</th>
           </tr>
         </thead>
         <tbody>
@@ -91,7 +92,7 @@ export default function DocView({ type, company, doc, logo }) {
                 {l.rut && t.rut !== 0 && <small> (arbetskostnad, RUT)</small>}
               </td>
               <td class="num">{qtyFmt.format(l.qty)} {l.unit}</td>
-              <td class="num">{formatMoney(l.price * (1 + (l.vat ?? 25) / 100))}</td>
+              <td class="num">{formatMoney(company_ ? l.price : l.price * (1 + (l.vat ?? 25) / 100))}</td>
               <td class="num">{l.vat ?? 25} %</td>
               <td class="num">{formatMoney(shown(l))}</td>
             </tr>

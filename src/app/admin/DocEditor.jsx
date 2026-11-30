@@ -18,12 +18,11 @@ const show = (n) => (n ? String(Math.round(n * 100) / 100).replace('.', ',') : '
 export default function DocEditor({ type, value, customers, company, onSave, onCancel }) {
   const isQuote = type === 'offert';
   const [form, setForm] = useState(() => ({ rut_persons: 0, lines: [], buyer: {}, ...value }));
-  // Priser skrivs och visas inklusive moms. Det går att byta till exklusive moms när det behövs.
-  const [incl, setIncl] = useState(true);
+  const [incl, setIncl] = useState(() => !value.buyer?.company);
   const [lines, setLines] = useState(() =>
     (value.lines?.length ? value.lines : [{ text: '', qty: 1, unit: 'st', price: 0, vat: 25, rut: false }]).map((l) => ({
       ...l,
-      input: show(incVat(l.price, l.vat ?? 25)),
+      input: show(!value.buyer?.company ? incVat(l.price, l.vat ?? 25) : l.price),
     })),
   );
   const existing = value.rut_people ?? [];
@@ -61,6 +60,7 @@ export default function DocEditor({ type, value, customers, company, onSave, onC
     if (isQuote && c && !form.street) Object.assign(next, { street: c.street ?? '', postal_code: c.postal_code ?? '', city: c.city ?? '' });
     if (c?.kind === 'company') next.rut_persons = 0;
     setForm(next);
+    if (c) switchIncl(c.kind !== 'company');
   }
 
   function switchIncl(nextIncl) {
@@ -176,8 +176,8 @@ export default function DocEditor({ type, value, customers, company, onSave, onC
           </div>
         </div>
         <label class="cp-check">
-          <input type="checkbox" checked={!!form.buyer.company} onChange={(e) => { setBuyer('company')(e); if (e.currentTarget.checked) setForm((f) => ({ ...f, rut_persons: 0, buyer: { ...f.buyer, company: true } })); }} />
-          Company (no RUT)
+          <input type="checkbox" checked={!!form.buyer.company} onChange={(e) => { setBuyer('company')(e); switchIncl(!e.currentTarget.checked); if (e.currentTarget.checked) setForm((f) => ({ ...f, rut_persons: 0, buyer: { ...f.buyer, company: true } })); }} />
+          Company (prices shown excluding VAT, no RUT)
         </label>
       </fieldset>
 
@@ -256,7 +256,7 @@ export default function DocEditor({ type, value, customers, company, onSave, onC
               <option value="">Add a product …</option>
               {products.map((p) => (
                 <option value={p.id}>
-                  {p.name} · {formatMoney(incVat(Number(p.price), Number(p.vat)))} incl. VAT/{p.unit}
+                  {p.name} · {formatMoney(Number(p.price))} excl. VAT/{p.unit}
                 </option>
               ))}
             </select>
