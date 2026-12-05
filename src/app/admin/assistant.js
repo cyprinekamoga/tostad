@@ -1,7 +1,7 @@
 // Jobbassistenten: gör om assistentens förslag till redigerbara kort och genomför de godkända.
 import { supabase, callFunction } from '../../lib/supabase.js';
 import { addMinutes, addDays, today, toInstant } from '../../lib/planner.js';
-import { suggestPrice } from '../../lib/assistantPrice.js';
+import { suggestPrice, customerSqmPrice } from '../../lib/assistantPrice.js';
 import { createJobs, updateJobs, loadJob, SERVICE_LABELS } from './jobs.js';
 import { buyerFrom, saveInvoice, lineFromCustomerPrice, RUT_SERVICES } from './docs.js';
 import { invoicedJobIds, periodLines, pickRate } from '../../lib/periodInvoice.js';
@@ -175,7 +175,8 @@ export function toCard(a, i, { customers, jobs, products = [], invoicing = {} })
   const customer = customers.find((c) => c.id === a.customer_id);
   const company = customer ? customer.kind === 'company' : a.new_customer?.kind === 'company' || !!a.price_basis?.company;
   const hours = a.hours ?? null;
-  const price = a.kind === 'create_job' ? suggestPrice(a, { company }) : null;
+  // En partners avtalade kvm-pris går före priskalkylatorn, men inte före ett pris som står i texten.
+  const price = a.kind === 'create_job' ? (!a.price_explicit && customerSqmPrice(a, customer, products)) || suggestPrice(a, { company }) : null;
   const job = a.job_id ? jobs[a.job_id] : null;
   return {
     key: i,

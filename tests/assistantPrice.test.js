@@ -26,3 +26,14 @@ test('pris i texten går före och okänt ger null', () => {
   assert.equal(suggestPrice({ service: 'flyttstadning', price_basis: null }), null);
   assert.equal(suggestPrice({ service: 'annat', price_basis: null, hours: 3 }), null);
 });
+
+test('partnerns kvm-pris används för flyttstädning', async () => {
+  const { customerSqmPrice } = await import('../src/lib/assistantPrice.js');
+  const products = [{ name: 'Just Move ( Städ pris)', unit: 'kvm', price: 30, vat: 25 }, { name: 'Just Move ( package price)', unit: 'tim', price: 500, vat: 25 }];
+  const jm = { name: 'Just Move' };
+  const a = { service: 'flyttstadning', price_basis: { sqm: 70 } };
+  assert.equal(customerSqmPrice(a, jm, products).price, 2625);
+  assert.equal(customerSqmPrice({ ...a, service: 'flytt' }, jm, products), null);
+  assert.equal(customerSqmPrice(a, { name: 'Anna Svensson' }, products), null);
+  assert.equal(customerSqmPrice({ service: 'flyttstadning', price_basis: null }, jm, products), null);
+});

@@ -56,4 +56,18 @@ export function suggestPrice(action, { company = false, service = action.service
   return null;
 }
 
+/**
+ * Kundens eget kvm-pris, t.ex. produkten "Just Move ( Städ pris)" 30 kr/kvm exkl. moms. Gäller flyttstädning när
+ * en aktiv produkt med enheten kvm har kundens namn i sitt namn. Returnerar { price, basis } inkl. moms, eller null.
+ */
+export function customerSqmPrice(action, customer, products = []) {
+  const sqm = action.price_basis?.sqm;
+  const name = customer?.name?.trim().toLowerCase();
+  if (action.service !== 'flyttstadning' || !sqm || !name) return null;
+  const product = products.find((p) => p.unit === 'kvm' && String(p.name ?? '').toLowerCase().includes(name));
+  if (!product) return null;
+  const vat = Number(product.vat ?? 25);
+  return { price: Math.round(sqm * Number(product.price) * (1 + vat / 100)), basis: `${sqm} m² × ${product.price} kr excl. VAT (${product.name.trim()}), incl. VAT` };
+}
+
 export const priceText = (p) => (p ? `${formatKr(p.price)} (${p.basis})` : '');
