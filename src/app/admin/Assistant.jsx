@@ -214,8 +214,8 @@ export default function Assistant({ me }) {
         <>
           <section class="cp-panel as-summary">
             <p><strong>{result?.summary}</strong></p>
-            <details>
-              <summary>Show the message</summary>
+            <details open={draft.source === 'partner'}>
+              <summary>{draft.source === 'partner' ? 'The message as it was sent' : 'Show the message'}</summary>
               <p style="white-space:pre-wrap">{draft.input}</p>
             </details>
             {result?.pnr_removed && <p class="muted">A personal identity number was removed before the text was sent to the AI. Add it on the invoice yourself.</p>}

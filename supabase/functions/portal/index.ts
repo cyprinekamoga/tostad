@@ -72,6 +72,17 @@ async function partnerJobs(req: Request, c: any, text: string) {
   if ((count ?? 0) >= 20) return reply(req, 429, { error: 'För många inskick den senaste timmen. Försök igen senare eller ring oss.' });
   await db.from('form_rate').insert({ ip_hash: key });
 
+  // Originaltexten hamnar i inkorgen direkt, innan AI:n läser den.
+  const { data: sub } = await db
+    .from('submissions')
+    .insert({ kind: 'kontakt', status: 'ny', name: c.name, email: c.email, phone: c.phone, customer_id: c.id, data: { namn: c.name, kontakt: c.email || c.phone || '', meddelande: `Uppdrag från ${c.name}:\n\n${text}`, samtycke: 'ja', kalla: 'Partnersidan' } })
+    .select('id, data')
+    .single();
+  const addResult = async (line: string) => {
+    if (sub) await db.from('submissions').update({ data: { ...sub.data, meddelande: `${line}\n\n${sub.data.meddelande}` } }).eq('id', sub.id);
+    if (sub) await callInternal('push', { action: 'submission', id: sub.id }).catch((e) => console.error('push', e));
+  };
+
   let draft;
   try {
     ({ draft } = await callInternal('assistant', { text, partner_customer_id: c.id }));
@@ -79,7 +90,7 @@ async function partnerJobs(req: Request, c: any, text: string) {
     console.error('partner', e);
     // Texten sparas ändå, så att inget försvinner.
     await db.from('assistant_drafts').insert({ source: 'partner', input: text, customer_id: c.id, result: { summary: `${c.name} sent jobs, but the AI could not read them. Add them by hand.`, actions: [] } });
-    await notifyAdmins(c, `${c.name} skickade uppdrag som behöver läggas in för hand.`);
+    await addResult('AI:n kunde inte läsa texten. Lägg in uppdragen för hand.');
     return reply(req, 200, { ok: true, bookings: [], other: 1, failed: true });
   }
   const actions = draft?.result?.actions ?? [];
@@ -92,19 +103,8 @@ async function partnerJobs(req: Request, c: any, text: string) {
     city: a.city ?? null,
   }));
   const other = actions.length - bookings.length;
-  await notifyAdmins(c, `${c.name} skickade ${bookings.length === 1 ? '1 ny bokning' : `${bookings.length} nya bokningar`}${other ? ` och ${other} annat` : ''}. Godkänn under Job assistant.`);
+  await addResult(`AI:n hittade ${bookings.length === 1 ? '1 ny bokning' : `${bookings.length} nya bokningar`}${other ? ` och ${other} annat` : ''}. Godkänn under Job assistant.`);
   return reply(req, 200, { ok: true, bookings, other });
-}
-
-/** Ett meddelande i inkorgen och en notis till administratörerna. */
-// deno-lint-ignore no-explicit-any
-async function notifyAdmins(c: any, message: string) {
-  const { data: sub } = await db
-    .from('submissions')
-    .insert({ kind: 'kontakt', status: 'ny', name: c.name, email: c.email, phone: c.phone, customer_id: c.id, data: { namn: c.name, kontakt: c.email || c.phone || '', meddelande: message, samtycke: 'ja', kalla: 'Partnersidan' } })
-    .select('id')
-    .single();
-  if (sub) await callInternal('push', { action: 'submission', id: sub.id }).catch((e) => console.error('push', e));
 }
 
 Deno.serve(async (req) => {
