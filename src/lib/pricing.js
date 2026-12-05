@@ -1,6 +1,6 @@
 // Prislogik som delas av priskalkylatorn, bokningsflödet och testerna.
 //
-// Alla privatpriser i PRICES är det kunden betalar EFTER rutavdrag, inklusive moms.
+// Alla privatpriser i PRICES är listpriser EFTER rutavdrag, exklusive moms. Moms läggs på vid bokning.
 // För städning är hela priset arbetskostnad, så priset före RUT är det dubbla.
 // Företagspriser anges exklusive moms och har inget rutavdrag.
 // BEKRÄFTA alla belopp och tidsantaganden innan lansering.
