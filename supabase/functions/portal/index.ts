@@ -1,6 +1,8 @@
 // Kundportalen (/kund). Kunden öppnar en personlig länk med en hemlig nyckel och ser sina
 // bokningar, fotorapporter, offerter och fakturor. Kunden kan också skicka ett meddelande,
 // som hamnar i inkorgen, och ser våra svar i samma tråd. Inga priser för personal eller interna anteckningar visas.
+// Ett partnerföretag (customers.partner) kan dessutom klistra in nya uppdrag: jobbassistenten läser dem och föreslår
+// jobb och personal, och allt väntar på godkännande under Job assistant innan något läggs in i planeringen.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const ORIGINS = ['https://tostadflytt.se', 'https://www.tostadflytt.se', 'https://tostadflytt-preview.netlify.app', 'http://localhost:4321', 'http://127.0.0.1:4321'];
@@ -33,8 +35,76 @@ async function sha256(text: string) {
 
 async function customerFor(token: unknown) {
   if (!isToken(token)) return null;
-  const { data } = await db.from('customers').select('id, kind, name, email, phone, street, postal_code, city').eq('portal_token', token).maybeSingle();
-  return data;
+  const { data } = await db.from('customers').select('id, kind, name, email, phone, street, postal_code, city, partner, portal_off').eq('portal_token', token).maybeSingle();
+  return data?.portal_off ? null : data;
+}
+
+// Nyckel för anrop till andra funktioner, räknad ur projektets hemliga nyckel.
+async function derived(label: string) {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${secretKey}:${label}`));
+  return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 40);
+}
+
+async function callInternal(fn: string, body: unknown) {
+  const res = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/${fn}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-internal-key': await derived(`${fn}-internal`) },
+    body: JSON.stringify(body),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error ?? `${fn} ${res.status}`);
+  return json;
+}
+
+const SERVICE_SV: Record<string, string> = {
+  flytt: 'Flytt', flyttstadning: 'Flyttstädning', paket: 'Flytt + flyttstädning', hemstadning: 'Hemstädning', storstadning: 'Storstädning',
+  fonsterputs: 'Fönsterputs', kontor: 'Kontorsstädning', pianoflytt: 'Pianoflytt / tunga lyft', annat: 'Uppdrag',
+};
+
+/** Partnerföretagets inklistrade uppdrag. Svarar bara med partnerns egna uppgifter. */
+// deno-lint-ignore no-explicit-any
+async function partnerJobs(req: Request, c: any, text: string) {
+  if (text.length < 10) return reply(req, 400, { error: 'Klistra in uppdragen först.' });
+  if (text.length > 20000) return reply(req, 400, { error: 'Texten är för lång. Dela upp den i flera delar.' });
+  const since = new Date(Date.now() - 3600 * 1000).toISOString();
+  const key = await sha256(`tostadflytt-partner:${c.id}`);
+  const { count } = await db.from('form_rate').select('id', { count: 'exact', head: true }).eq('ip_hash', key).gte('created_at', since);
+  if ((count ?? 0) >= 20) return reply(req, 429, { error: 'För många inskick den senaste timmen. Försök igen senare eller ring oss.' });
+  await db.from('form_rate').insert({ ip_hash: key });
+
+  let draft;
+  try {
+    ({ draft } = await callInternal('assistant', { text, partner_customer_id: c.id }));
+  } catch (e) {
+    console.error('partner', e);
+    // Texten sparas ändå, så att inget försvinner.
+    await db.from('assistant_drafts').insert({ source: 'partner', input: text, customer_id: c.id, result: { summary: `${c.name} sent jobs, but the AI could not read them. Add them by hand.`, actions: [] } });
+    await notifyAdmins(c, `${c.name} skickade uppdrag som behöver läggas in för hand.`);
+    return reply(req, 200, { ok: true, bookings: [], other: 1, failed: true });
+  }
+  const actions = draft?.result?.actions ?? [];
+  // deno-lint-ignore no-explicit-any
+  const bookings = actions.filter((a: any) => a.kind === 'create_job').map((a: any) => ({
+    service: SERVICE_SV[a.service] ?? 'Uppdrag',
+    date: a.date ?? null,
+    start: a.start ?? null,
+    street: a.apartment ? `${a.street ?? ''} lgh ${a.apartment}` : (a.street ?? ''),
+    city: a.city ?? null,
+  }));
+  const other = actions.length - bookings.length;
+  await notifyAdmins(c, `${c.name} skickade ${bookings.length === 1 ? '1 ny bokning' : `${bookings.length} nya bokningar`}${other ? ` och ${other} annat` : ''}. Godkänn under Job assistant.`);
+  return reply(req, 200, { ok: true, bookings, other });
+}
+
+/** Ett meddelande i inkorgen och en notis till administratörerna. */
+// deno-lint-ignore no-explicit-any
+async function notifyAdmins(c: any, message: string) {
+  const { data: sub } = await db
+    .from('submissions')
+    .insert({ kind: 'kontakt', status: 'ny', name: c.name, email: c.email, phone: c.phone, customer_id: c.id, data: { namn: c.name, kontakt: c.email || c.phone || '', meddelande: message, samtycke: 'ja', kalla: 'Partnersidan' } })
+    .select('id')
+    .single();
+  if (sub) await callInternal('push', { action: 'submission', id: sub.id }).catch((e) => console.error('push', e));
 }
 
 Deno.serve(async (req) => {
@@ -79,7 +149,7 @@ Deno.serve(async (req) => {
     }
 
     return reply(req, 200, {
-      customer: { name: c.name, email: c.email, phone: c.phone, street: c.street, postal_code: c.postal_code, city: c.city, company: c.kind === 'company' },
+      customer: { name: c.name, email: c.email, phone: c.phone, street: c.street, postal_code: c.postal_code, city: c.city, company: c.kind === 'company', partner: !!c.partner },
       bankgiro: settings.data?.bankgiro ?? null,
       jobs: (jobs.data ?? []).map(({ id, job_staff, ...j }) => ({
         ...j,
@@ -102,6 +172,10 @@ Deno.serve(async (req) => {
   }
   const c = await customerFor(body.k);
   if (!c) return reply(req, 404, { error: 'Länken fungerar inte' });
+  if (body.action === 'jobs') {
+    if (!c.partner) return reply(req, 403, { error: 'Den här sidan kan inte ta emot uppdrag.' });
+    return partnerJobs(req, c, typeof body.text === 'string' ? body.text.trim() : '');
+  }
   const message = typeof body.message === 'string' ? body.message.trim().slice(0, 4000) : '';
   const topic = typeof body.topic === 'string' ? body.topic.trim().slice(0, 100) : '';
   if (message.length < 3) return reply(req, 400, { error: 'Skriv ett meddelande.' });

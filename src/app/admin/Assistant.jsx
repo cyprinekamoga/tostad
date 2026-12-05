@@ -196,7 +196,7 @@ export default function Assistant({ me }) {
                     <button type="button" class="cp-row" onClick={() => open(d)}>
                       <span class="cp-row-top">
                         <strong>{d.result?.summary?.slice(0, 120) || d.input.slice(0, 120)}</strong>
-                        <span class="badge">{d.source === 'whatsapp' ? 'WhatsApp' : 'Pasted'}</span>
+                        <span class="badge">{d.source === 'partner' ? (ref?.customers.find((c) => c.id === d.customer_id)?.name ?? 'Partner') : d.source === 'whatsapp' ? 'WhatsApp' : 'Pasted'}</span>
                       </span>
                       <small>{formatDateTime(d.created_at)}{d.from_profile ? ` · from ${fromName(d.from_profile) ?? 'staff'}` : d.sender_phone ? ` · from ${d.sender_phone}` : ''} · {(d.result?.actions ?? []).length} suggestions</small>
                     </button>

@@ -53,11 +53,14 @@ export default function Portal() {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    if (!key) return setData(null);
+  const load = () =>
     fetch(`${FUNCTIONS_URL}/portal?k=${encodeURIComponent(key)}`, { headers: { apikey: SUPABASE_KEY } })
       .then((r) => (r.ok ? r.json() : null))
       .then(setData, () => setData(null));
+
+  useEffect(() => {
+    if (!key) return setData(null);
+    load();
   }, []);
 
   function forget() {
@@ -118,6 +121,8 @@ export default function Portal() {
         <h1>Hej {customer.company ? customer.name : first}!</h1>
         <p>Här ser du allt som gäller dina uppdrag hos {site.name}.</p>
       </header>
+
+      {customer.partner && <PartnerJobs portalKey={key} />}
 
       {openQuotes.length > 0 && (
         <section class="kp-section">
@@ -281,6 +286,77 @@ export default function Portal() {
         <button class="kp-link" type="button" onClick={forget}>Logga ut från den här enheten</button>
       </footer>
     </div>
+  );
+}
+
+// Partnerföretag klistrar in nya uppdrag, t.ex. en lista från sitt eget system eller ett mejl.
+// Vi går igenom dem och bokar personal innan de läggs in i planeringen.
+function PartnerJobs({ portalKey }) {
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [result, setResult] = useState(null);
+
+  async function send(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    setResult(null);
+    try {
+      const res = await fetch(`${FUNCTIONS_URL}/portal`, { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ k: portalKey, action: 'jobs', text }) });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || 'Kunde inte skicka. Försök igen eller ring oss.');
+      setResult(json);
+      setText('');
+    } catch (err) {
+      setError(err.message);
+    }
+    setBusy(false);
+  }
+
+  return (
+    <section class="kp-section" id="nya-uppdrag">
+      <h2>Skicka nya uppdrag</h2>
+      {result && (
+        <div class="kp-card kp-ok" role="status">
+          {result.bookings?.length > 0 && (
+            <>
+              <p><strong>Tack! Vi har fått {result.bookings.length === 1 ? '1 bokning' : `${result.bookings.length} bokningar`}:</strong></p>
+              <ul class="kp-list">
+                {result.bookings.map((a) => (
+                  <li>
+                    <span>{a.date ? `${dayName(a.date)}${a.start ? ` kl ${a.start}` : ''}` : 'Datum saknas'}</span>
+                    <span>{a.service}{a.street ? `, ${[a.street, a.city].filter(Boolean).join(', ')}` : ''}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {(result.bookings?.length > 0 || result.other > 0) && (
+            <p>Vi går igenom {result.bookings?.length + result.other === 1 ? 'det' : 'dem'} och bokar in personal. När ett uppdrag är bekräftat syns det under Kommande.</p>
+          )}
+          {!result.bookings?.length && !result.other && <p>Vi hittade inga uppdrag i texten. Skriv datum, adress och storlek och försök igen, eller ring oss.</p>}
+        </div>
+      )}
+      <form class="kp-card form-grid" onSubmit={send}>
+        <div class="field">
+          <label for="kp-jobs">Klistra in uppdragen</label>
+          <textarea
+            id="kp-jobs"
+            rows={8}
+            required
+            minLength={10}
+            maxLength={20000}
+            value={text}
+            onInput={(e) => setText(e.currentTarget.value)}
+            placeholder={'Till exempel:\n12/12 kl 09.00 Flyttstädning\nStorgatan 5, 123 45 Stockholm, 85 kvm\nSlutkund: Anna Svensson 070-123 45 67'}
+          />
+          <small class="kp-muted">Ett eller flera uppdrag, i vilket format som helst. Skriv datum, tid, adress, storlek och slutkundens namn och telefon. Ändringar och avbokningar går också bra.</small>
+        </div>
+        {error && <p class="kp-error" role="alert">{error}</p>}
+        <button class="btn" type="submit" disabled={busy}>{busy ? 'Läser uppdragen, det tar upp till en minut …' : 'Skicka uppdragen'}</button>
+      </form>
+    </section>
   );
 }
 

@@ -61,7 +61,7 @@ export async function readConversation(c) {
 export const whatsappSetup = () => callFunction('assistant', { action: 'whatsapp_setup' });
 
 export async function openDrafts() {
-  const { data } = await sb().from('assistant_drafts').select('id, source, input, result, sender_phone, from_profile, created_at').eq('status', 'ny').order('created_at', { ascending: false }).limit(50);
+  const { data } = await sb().from('assistant_drafts').select('id, source, input, result, sender_phone, from_profile, customer_id, created_at').eq('status', 'ny').order('created_at', { ascending: false }).limit(50);
   return data ?? [];
 }
 
