@@ -35,8 +35,8 @@ const p = site.promises;
       <h2>3. Bokning och avbokning</h2>
       <ul>
         <li>Bokningen är bindande när du fått vår skriftliga bekräftelse.</li>
-        <li>Du kan avboka eller boka om utan kostnad fram till {p.lateCancelHours} timmar före start. Vid senare avbokning debiteras första timmen.</li>
-        <li>Om vi ställer in eller flyttar ett bekräftat uppdrag efter {p.ourCancelDeadline} bjuder vi på första timmen när vi kommer.</li>
+        <li>Du kan avboka eller boka om utan kostnad fram till {p.lateCancelHours} timmar före start. Vid senare avbokning debiteras första timmen, eller {p.fixedPriceShare} % av priset om uppdraget har fast pris.</li>
+        <li>Om vi ställer in eller flyttar ett bekräftat uppdrag efter {p.ourCancelDeadline} bjuder vi på första timmen när vi kommer, eller {p.fixedPriceShare} % av priset om uppdraget har fast pris.</li>
         <li>Har du bokat på distans har du ångerrätt enligt distansavtalslagen. Om du vill att vi börjar inom ångerfristen ber vi om ditt uttryckliga godkännande.</li>
       </ul>
 

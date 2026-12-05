@@ -37,6 +37,7 @@ export const site = {
     damageResponseHours: 48, // svar på skadeanmälan
     lateCancelHours: 48, // kundens kostnadsfria avbokning
     ourCancelDeadline: 'kl. 12 dagen före', // ställer vi in senare än så bjuder vi på första timmen
+    fixedPriceShare: 10, // procent av priset som motsvarar första timmen när jobbet har fast pris (t.ex. flyttstädning)
     packageDiscount: 0.1, // rabatt på flyttstädningen när den bokas ihop med flytt
     recurringDiscount: 0.1, // rabatt på regelbunden hemstädning
     invoiceDays: 10, // betalningsvillkor faktura
