@@ -109,7 +109,7 @@ export const services = [
     image: 'hero-livingroom',
     imageAlt: 'Ljust vardagsrum med grå soffa, mönstrad matta, bokhylla och gröna växter',
     priceFrom: '150 kr/h',
-    priceNote: 'efter rutavdrag, exkl. moms (250 kr/h före)',
+    priceNote: 'efter rutavdrag, exkl. moms (300 kr/h före)',
     calc: 'hemstadning',
     schemaType: 'Hemstädning',
     features: ['hotspots'],
@@ -117,7 +117,7 @@ export const services = [
       { title: 'Ingen bindningstid', text: 'Pausa eller avsluta när du vill. Ingen uppsägningstid på abonnemanget.' },
       { title: 'Samma städare', text: 'Vi skickar samma person så långt det går. Om det inte går meddelar vi dig innan.' },
       { title: '10 % rabatt vid regelbunden städning', text: 'Gäller varje vecka eller varannan vecka.' },
-      { title: 'Vi ställer inte in i sista stund', text: 'Om vi måste ställa in med kortare varsel än 48 timmar bjuder vi på första timmen nästa gång.' },
+      { title: 'Vi ställer inte in i sista stund', text: 'Om vi måste ställa in eller flytta din tid efter kl. 12 dagen före bjuder vi på första timmen när vi kommer.' },
     ],
     faq: [
       { q: 'Vad kostar hemstädning?', a: 'Hemstädning kostar 300 kr per timme exklusive moms, vilket blir 150 kr per timme efter rutavdrag. Minsta bokning är 2 timmar. Vid regelbunden städning får du 10 % rabatt.' },

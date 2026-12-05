@@ -35,7 +35,8 @@ export const site = {
     inspectionGuaranteeDays: 14, // flyttstädning: vi kommer tillbaka gratis om besiktningen inte godkänns
     inspectionFixHours: 48, // så snabbt vi åtgärdar anmärkningar
     damageResponseHours: 48, // svar på skadeanmälan
-    lateCancelHours: 48, // ställer vi in med kortare varsel bjuder vi på första timmen
+    lateCancelHours: 48, // kundens kostnadsfria avbokning
+    ourCancelDeadline: 'kl. 12 dagen före', // ställer vi in senare än så bjuder vi på första timmen
     packageDiscount: 0.1, // rabatt på flyttstädningen när den bokas ihop med flytt
     recurringDiscount: 0.1, // rabatt på regelbunden hemstädning
     invoiceDays: 10, // betalningsvillkor faktura
