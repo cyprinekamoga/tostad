@@ -17,7 +17,7 @@ test('fönsterputs med spröjs', () => {
 });
 
 test('hemstädning regelbunden och kontor', () => {
-  assert.equal(suggestPrice({ service: 'hemstadning', price_basis: basis({ clean_hours: 4, recurring: true }) }).price, 563); // 450 kr exkl. moms
+  assert.equal(suggestPrice({ service: 'hemstadning', price_basis: basis({ clean_hours: 4, recurring: true }) }).price, 675); // 540 kr exkl. moms
   assert.equal(suggestPrice({ service: 'kontor', hours: 2, price_basis: null }).price, 623);
 });
 

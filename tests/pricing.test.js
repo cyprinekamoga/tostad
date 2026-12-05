@@ -38,8 +38,8 @@ test('Rutuppdelning för städning: priset före RUT är det dubbla', () => {
 
 test('hemstädning har minst två timmar och regelbunden rabatt', () => {
   assert.equal(hourlyCleaningPrice({ hours: 1 }).hours, MIN_HOURS);
-  assert.equal(hourlyCleaningPrice({ hours: 3 }).pay, 375);
-  assert.equal(hourlyCleaningPrice({ hours: 4, recurring: true }).pay, 450);
+  assert.equal(hourlyCleaningPrice({ hours: 3 }).pay, 450);
+  assert.equal(hourlyCleaningPrice({ hours: 4, recurring: true }).pay, 540);
   assert.equal(hourlyCleaningPrice({ service: 'storstadning', hours: 4, recurring: true }).pay, 640);
 });
 

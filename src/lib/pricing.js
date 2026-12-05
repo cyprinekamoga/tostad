@@ -13,7 +13,7 @@ export const MIN_HOURS = 2;
 export const PRICES = {
   flyttstadning: { perSqm: 45, window2: 64, window4: 99 },
   fonsterputs: { window2: 64, window4: 99 },
-  hemstadning: { perHour: 125 },
+  hemstadning: { perHour: 150 },
   storstadning: { perHour: 160 },
   kontorsstadning: { perHourExVat: 249 },
   flytt: {
