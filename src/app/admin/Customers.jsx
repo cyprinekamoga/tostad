@@ -96,6 +96,7 @@ function CustomerForm({ customer, onDone }) {
     const payload = Object.fromEntries(Object.keys(EMPTY).map((k) => [k, form[k].trim() || null]));
     payload.kind = form.kind;
     payload.name = form.name.trim();
+    payload.whatsapp_marketing = !!form.whatsapp_marketing;
     const { error: saveError } = isNew ? await sb.from('customers').insert(payload) : await sb.from('customers').update(payload).eq('id', customer.id);
     setBusy(false);
     if (saveError) return setError('Could not save. Check the fields.');
@@ -153,6 +154,9 @@ function CustomerForm({ customer, onDone }) {
           <input id="c-org" type="text" maxLength={20} value={form.org_nr} onInput={set('org_nr')} />
         </div>
       )}
+      <label class="cp-check">
+        <input type="checkbox" checked={!!form.whatsapp_marketing} onChange={(e) => setForm({ ...form, whatsapp_marketing: e.currentTarget.checked })} /> Has said yes to offers on WhatsApp
+      </label>
       <div class="field">
         <label for="c-notes">Notes</label>
         <textarea id="c-notes" maxLength={5000} value={form.notes} onInput={set('notes')} />

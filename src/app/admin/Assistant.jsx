@@ -160,7 +160,7 @@ export default function Assistant({ me }) {
           {chats?.length > 0 && (
             <section class="cp-panel" style="margin-bottom:16px">
               <h3 class="cp-subhead">WhatsApp from customers</h3>
-              <p class="muted" style="margin-top:0">Messages to the company number from the last two weeks. Customers never get answers from the assistant; you choose what it reads.</p>
+              <p class="muted" style="margin-top:0">Messages to the company number from the last two weeks. Read and answer them under <a href="/admin/whatsapp">WhatsApp</a>; here you choose which ones the assistant turns into bookings.</p>
               <ul class="cp-list">
                 {chats.map((c) => (
                   <li class="cp-row cp-row--static">

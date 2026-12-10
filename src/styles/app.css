@@ -2532,3 +2532,87 @@ a.cp-stat:hover {
     grid-column: 1 / -1;
   }
 }
+/* WhatsApp */
+.wa-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 340px) 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.wa-list .cp-head input {
+  flex: 1;
+  min-width: 0;
+}
+.wa-list .cp-list {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.wa-list .cp-row.is-active {
+  background: var(--green-50);
+}
+.wa-snippet {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.wa-thread {
+  min-width: 0;
+}
+.wa-thread-head {
+  justify-content: flex-start;
+  gap: 12px;
+}
+.wa-back {
+  display: none;
+}
+.wa-messages {
+  max-height: 55vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.wa-messages p small.msg--error {
+  color: var(--red, #b42318);
+}
+.wa-compose {
+  margin-top: 12px;
+}
+.wa-compose textarea {
+  width: 100%;
+}
+.wa-preview {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--green-50);
+  white-space: pre-wrap;
+}
+.wa-pick {
+  display: grid;
+  gap: 4px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.wa-steps {
+  padding-left: 20px;
+}
+.wa-steps li {
+  margin-bottom: 6px;
+}
+.wa-tpl-form {
+  margin-top: 8px;
+}
+@media (max-width: 760px) {
+  .wa-layout {
+    grid-template-columns: 1fr;
+  }
+  .wa-list.is-hidden-mobile {
+    display: none;
+  }
+  .wa-back {
+    display: inline-flex;
+  }
+}

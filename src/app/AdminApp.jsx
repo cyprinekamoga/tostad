@@ -11,6 +11,7 @@ import Absences from './admin/Absences.jsx';
 import TimeReport from './admin/TimeReport.jsx';
 import CustomerHours from './admin/CustomerHours.jsx';
 import Sms from './admin/Sms.jsx';
+import WhatsApp from './admin/WhatsApp.jsx';
 import Email from './admin/Email.jsx';
 import Quotes from './admin/Quotes.jsx';
 import Invoices from './admin/Invoices.jsx';
@@ -28,6 +29,7 @@ const PAGES = {
   planering: { href: '/admin/planering', label: 'Planner', Page: Planner },
   karta: { href: '/admin/karta', label: 'Map', Page: MapPage },
   inkorg: { href: '/admin/inkorg', label: 'Inbox', Page: Inbox },
+  whatsapp: { href: '/admin/whatsapp', label: 'WhatsApp', Page: WhatsApp },
   kunder: { href: '/admin/kunder', label: 'Customers', Page: Customers },
   offerter: { href: '/admin/offerter', label: 'Quotes', Page: Quotes },
   fakturor: { href: '/admin/fakturor', label: 'Invoices', Page: Invoices },
@@ -48,7 +50,7 @@ const PAGES = {
 const GROUPS = [
   ['', ['oversikt', 'assistent']],
   ['Planning', ['planering', 'karta', 'ledighet', 'tider', 'kundtimmar']],
-  ['Customers and finances', ['inkorg', 'kunder', 'offerter', 'fakturor', 'produkter', 'rut', 'ekonomi']],
+  ['Customers and finances', ['inkorg', 'whatsapp', 'kunder', 'offerter', 'fakturor', 'produkter', 'rut', 'ekonomi']],
   ['Company', ['personal', 'rekrytering', 'sms', 'mejl', 'installningar']],
 ];
 const MENU_KEY = 'tostad-meny';

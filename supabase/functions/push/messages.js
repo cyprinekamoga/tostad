@@ -59,3 +59,13 @@ export function submissionNotification(sub) {
       : [d.namn, String(d.meddelande ?? d.beskrivning ?? '').slice(0, 120)];
   return { title: NEW_KIND[sub.kind] ?? 'New message', body: parts.filter(Boolean).join(' · '), url: `/admin/inkorg#${sub.id}`, tag: `sub-${sub.id}` };
 }
+
+/** Notisen till administratörerna om WhatsApp: ett nytt samtal, eller att AI:n lämnar över ett. */
+export function whatsappNotification({ phone, name, handoff }) {
+  return {
+    title: handoff ? 'WhatsApp needs you' : 'New WhatsApp message',
+    body: handoff ? `The AI handed over the chat with ${name || `+${phone}`}.` : `From ${name || `+${phone}`}`,
+    url: `/admin/whatsapp?p=${phone}`,
+    tag: `wa-${phone}`,
+  };
+}

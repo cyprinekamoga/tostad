@@ -5,7 +5,7 @@
 // och sparas i Vault, så att ingen annan behöver se dem.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import * as webpush from 'jsr:@negrel/webpush@0.5.0';
-import { outcome, notification, submissionNotification } from './messages.js';
+import { outcome, notification, submissionNotification, whatsappNotification } from './messages.js';
 
 const ORIGINS = ['https://tostadflytt.se', 'https://www.tostadflytt.se', 'https://tostadflytt-preview.netlify.app', 'http://localhost:4321', 'http://127.0.0.1:4321'];
 const PREVIEW = /^https:\/\/[a-z0-9-]+--tostadflytt-preview\.netlify\.app$/;
@@ -44,6 +44,16 @@ async function notifyAdmins(id: string) {
   const { data: subs } = await db.from('push_subscriptions').select('id, endpoint, p256dh, auth, profiles!inner(active, role)').eq('profiles.active', true).in('profiles.role', ['owner', 'admin']);
   if (!subs?.length) return { sent: 0 };
   return { sent: await sendTo(subs, submissionNotification(sub)) };
+}
+
+/** Notis till administratörerna om ett nytt WhatsApp-samtal, eller att AI:n lämnar över ett. */
+async function notifyWhatsApp(phone: string, name: string, handoff: boolean) {
+  const { data: settings } = await db.from('company_settings').select('notify_new_push').eq('id', 1).maybeSingle();
+  if (!settings?.notify_new_push) return { skipped: 'off' };
+  const { data: subs } = await db.from('push_subscriptions').select('id, endpoint, p256dh, auth, profiles!inner(active, role)').eq('profiles.active', true).in('profiles.role', ['owner', 'admin']);
+  if (!subs?.length) return { sent: 0 };
+  const digits = phone.replace(/\D/g, '');
+  return { sent: await sendTo(subs, whatsappNotification({ phone: digits, name, handoff })) };
 }
 
 let server: webpush.ApplicationServer | null = null;
@@ -145,6 +155,7 @@ Deno.serve(async (req) => {
     const internal = req.headers.get('x-internal-key');
     if (internal) {
       if (internal !== (await derived('push-internal'))) return reply(req, 403, { error: 'Denied' });
+      if (body.action === 'whatsapp' && typeof body.phone === 'string') return reply(req, 200, await notifyWhatsApp(body.phone, String(body.name ?? ''), body.handoff === true));
       if (body.action !== 'submission' || typeof body.id !== 'string') return reply(req, 400, { error: 'Unknown action' });
       return reply(req, 200, await notifyAdmins(body.id));
     }
