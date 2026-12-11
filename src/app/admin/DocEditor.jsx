@@ -18,7 +18,7 @@ const show = (n) => (n ? String(Math.round(n * 100) / 100).replace('.', ',') : '
 export default function DocEditor({ type, value, customers, company, onSave, onCancel }) {
   const isQuote = type === 'offert';
   const [form, setForm] = useState(() => ({ rut_persons: 0, lines: [], buyer: {}, ...value }));
-  const [incl, setIncl] = useState(() => !value.buyer?.company);
+  const [incl, setIncl] = useState(false);
   const [lines, setLines] = useState(() =>
     (value.lines?.length ? value.lines : [{ text: '', qty: 1, unit: 'st', price: 0, vat: 25, rut: false }]).map((l) => ({
       ...l,
@@ -60,7 +60,6 @@ export default function DocEditor({ type, value, customers, company, onSave, onC
     if (isQuote && c && !form.street) Object.assign(next, { street: c.street ?? '', postal_code: c.postal_code ?? '', city: c.city ?? '' });
     if (c?.kind === 'company') next.rut_persons = 0;
     setForm(next);
-    if (c) switchIncl(c.kind !== 'company');
   }
 
   function switchIncl(nextIncl) {

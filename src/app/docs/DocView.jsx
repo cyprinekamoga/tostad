@@ -20,11 +20,9 @@ const qtyFmt = new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 2 });
 
 export default function DocView({ type, company, doc, logo }) {
   const t = totals(doc.lines, doc.rut_persons);
-  const company_ = doc.buyer?.company;
   const isQuote = type === 'offert';
   const buyer = doc.buyer ?? {};
-  // Privatpersoner ser priser inklusive moms, företag exklusive.
-  const shown = (l) => (company_ ? l.net : l.gross);
+  // Raderna visas alltid exklusive moms. Momsen läggs till i summeringen längst ned.
 
   return (
     <article class="doc-sheet">
@@ -79,9 +77,8 @@ export default function DocView({ type, company, doc, logo }) {
           <tr>
             <th>Beskrivning</th>
             <th class="num">Antal</th>
-            <th class="num">À-pris {company_ ? 'exkl.' : 'inkl.'} moms</th>
-            <th class="num">Moms</th>
-            <th class="num">Belopp {company_ ? 'exkl.' : 'inkl.'} moms</th>
+            <th class="num">À-pris</th>
+            <th class="num">Belopp</th>
           </tr>
         </thead>
         <tbody>
@@ -92,28 +89,27 @@ export default function DocView({ type, company, doc, logo }) {
                 {l.rut && t.rut !== 0 && <small> (arbetskostnad, RUT)</small>}
               </td>
               <td class="num">{qtyFmt.format(l.qty)} {l.unit}</td>
-              <td class="num">{formatMoney(company_ ? l.price : l.price * (1 + (l.vat ?? 25) / 100))}</td>
-              <td class="num">{l.vat ?? 25} %</td>
-              <td class="num">{formatMoney(shown(l))}</td>
+              <td class="num">{formatMoney(l.price)}</td>
+              <td class="num">{formatMoney(l.net)}</td>
             </tr>
           ))}
         </tbody>
       </table>
 
-      {company_ && <p class="doc-vat-note">Alla priser på raderna är exklusive moms. Moms tillkommer enligt summeringen nedan.</p>}
+      <p class="doc-vat-note">Alla priser på raderna är exklusive moms. Moms tillkommer enligt summeringen nedan.</p>
 
       <section class="doc-sum">
         <dl>
-          <dt>Summa exklusive moms</dt><dd>{formatMoney(t.net)}</dd>
-          <dt>Moms 25 %</dt><dd>{formatMoney(t.vat)}</dd>
-          <dt>Summa inklusive moms</dt><dd>{formatMoney(t.total)}</dd>
+          <dt>Netto</dt><dd>{formatMoney(t.net)}</dd>
+          <dt>Moms 25 % (beräknad på {formatMoney(t.net)})</dt><dd>{formatMoney(t.vat)}</dd>
+          {t.rut !== 0 && <><dt>Summa inklusive moms</dt><dd>{formatMoney(t.total)}</dd></>}
           {t.rut !== 0 && (
             <>
               <dt>Preliminär skattereduktion (RUT)</dt><dd>{formatMoney(-t.rut)}</dd>
             </>
           )}
-          {t.rounding !== 0 && <><dt>Öresavrundning</dt><dd>{formatMoney(t.rounding)}</dd></>}
-          <dt class="doc-total">{isQuote ? 'Att betala' : type === 'kredit' ? 'Att återbetala' : 'Att betala'}</dt>
+          <dt>Öresutjämning</dt><dd>{formatMoney(t.rounding)}</dd>
+          <dt class="doc-total">{type === 'kredit' ? 'Summa att återbetala' : 'Summa att betala'}</dt>
           <dd class="doc-total">{formatKrWhole(Math.abs(t.toPay))}</dd>
         </dl>
         {t.rut !== 0 && (

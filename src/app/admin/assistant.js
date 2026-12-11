@@ -274,6 +274,12 @@ async function saveHours(jobId, date, entries, ctx) {
     if (error) throw new Error('Could not save the hours.');
     saved++;
   }
+  // Alla som fått timmar på ett jobb står också på jobbet i planeringen.
+  const people = [...new Set(entries.filter((x) => x.profile_id && hoursNum(x.hours)).map((x) => x.profile_id))];
+  if (jobId && people.length) {
+    const { error } = await sb().from('job_staff').upsert(people.map((profile_id) => ({ job_id: jobId, profile_id })), { onConflict: 'job_id,profile_id', ignoreDuplicates: true });
+    if (error) throw new Error('The hours were saved, but the people could not be added to the job.');
+  }
   return saved;
 }
 
